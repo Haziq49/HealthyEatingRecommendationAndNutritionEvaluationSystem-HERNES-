@@ -1,0 +1,157 @@
+<%
+    String nutritionNavActivePage = (String) request.getAttribute("activePage");
+    String nutritionNavCurrentPage = request.getRequestURI();
+
+    if (nutritionNavActivePage == null || nutritionNavActivePage.trim().isEmpty()) {
+        String nutritionNavPath = (nutritionNavCurrentPage == null) ? "" : nutritionNavCurrentPage.toLowerCase();
+        if (nutritionNavPath.contains("verifyrecipes")) {
+            nutritionNavActivePage = "nutrition-verify";
+        } else if (nutritionNavPath.contains("manageingredientnutrients")) {
+            nutritionNavActivePage = "nutrition-ingredient-nutrients";
+        } else if (nutritionNavPath.contains("managenutrients")) {
+            nutritionNavActivePage = "nutrition-nutrients";
+        } else if (nutritionNavPath.contains("dashboard")) {
+            nutritionNavActivePage = "nutrition-dashboard";
+        } else {
+            nutritionNavActivePage = "";
+        }
+    }
+
+    model.User nutritionNavUser = (model.User) session.getAttribute("user");
+    String nutritionNavInitials = "N";
+    String nutritionNavDisplayName = "Nutrition Expert";
+    String nutritionNavRole = "nutrition_expert";
+    if (nutritionNavUser != null && nutritionNavUser.getUserName() != null && !nutritionNavUser.getUserName().trim().isEmpty()) {
+        String[] nutritionNavNameParts = nutritionNavUser.getUserName().trim().split("\\s+");
+        String nutritionNavFirst = nutritionNavNameParts[0].substring(0, 1).toUpperCase();
+        String nutritionNavSecond = (nutritionNavNameParts.length > 1) ? nutritionNavNameParts[1].substring(0, 1).toUpperCase() : "";
+        nutritionNavInitials = nutritionNavFirst + nutritionNavSecond;
+        nutritionNavDisplayName = nutritionNavUser.getUserName();
+    }
+    if (nutritionNavUser != null && nutritionNavUser.getRole() != null) {
+        nutritionNavRole = nutritionNavUser.getRole();
+    }
+%>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="pita-sidebar" id="pitaSidebar">
+
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-icon">
+      <img src="${pageContext.request.contextPath}/assets/images/hernes-logo.png" alt="HERNES Logo" style="width:48px;height:48px;object-fit:contain;">
+    </div>
+    <div class="sidebar-brand-text">
+      <h1>HERNES</h1>
+      <span>Expert Portal</span>
+    </div>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="sidebar-avatar"><%= nutritionNavInitials %></div>
+    <div class="sidebar-user-info">
+      <div class="name"><%= nutritionNavDisplayName %></div>
+      <div class="role">Nutrition Expert</div>
+    </div>
+  </div>
+
+  <ul class="sidebar-nav">
+    <li><span class="sidebar-nav-label">Overview</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/nutrition/dashboard.jsp"
+         class="<%= "nutrition-dashboard".equals(nutritionNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Verification</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/VerifyRecipeServlet"
+         class="<%= "nutrition-verify".equals(nutritionNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-patch-check-fill"></i> Verify Recipes
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Nutrient Data</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/ManageNutrientsServlet"
+         class="<%= "nutrition-nutrients".equals(nutritionNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-table"></i> Recipe Nutrients
+      </a>
+    </li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/ManageIngredientNutrientsServlet"
+         class="<%= "nutrition-ingredient-nutrients".equals(nutritionNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-list-columns-reverse"></i> Ingredient Nutrients
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">References</span></li>
+
+    <li>
+      <a href="https://myfcd.moh.gov.my/" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-box-arrow-up-right"></i> MyFCD Database
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <a href="${pageContext.request.contextPath}/LoginServlet?action=logout">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+
+</aside>
+
+<div class="pita-main" id="pitaMain">
+<header class="pita-topbar">
+  <button class="topbar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <div class="topbar-title">
+    <h2>Expert Dashboard</h2>
+    <span>HERNES &mdash; Nutrition Expert Portal</span>
+  </div>
+
+  <div class="topbar-actions">
+    <a href="${pageContext.request.contextPath}/nutrition/dashboard.jsp" class="topbar-icon-btn" title="Dashboard">
+      <i class="bi bi-house"></i>
+    </a>
+
+    <div class="dropdown">
+      <div class="topbar-avatar" data-bs-toggle="dropdown" aria-expanded="false">
+        <%= nutritionNavInitials %>
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-3 py-2">
+          <div class="fw-600" style="font-size:13px;"><%= nutritionNavDisplayName %></div>
+          <div class="text-muted" style="font-size:11px;">Nutrition Expert</div>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item text-danger" href="${pageContext.request.contextPath}/LoginServlet?action=logout">
+            <i class="bi bi-box-arrow-left"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div class="pita-content">
+
+<script>
+function toggleSidebar() {
+  document.getElementById('pitaSidebar').classList.toggle('is-open');
+  document.getElementById('sidebarOverlay').classList.toggle('is-visible');
+}
+function closeSidebar() {
+  document.getElementById('pitaSidebar').classList.remove('is-open');
+  document.getElementById('sidebarOverlay').classList.remove('is-visible');
+}
+</script>

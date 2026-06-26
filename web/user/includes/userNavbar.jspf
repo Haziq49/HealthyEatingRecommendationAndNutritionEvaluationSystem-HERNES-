@@ -1,0 +1,187 @@
+<%
+    String userNavActivePage = (String) request.getAttribute("activePage");
+    String userNavCurrentPage = request.getRequestURI();
+    String userNavServletPath = request.getServletPath();
+
+    if (userNavActivePage == null || userNavActivePage.trim().isEmpty()) {
+        String userNavPath = ((userNavCurrentPage == null) ? "" : userNavCurrentPage)
+                + " "
+                + ((userNavServletPath == null) ? "" : userNavServletPath);
+        userNavPath = userNavPath.toLowerCase();
+
+        if (userNavPath.contains("dashboard")) {
+            userNavActivePage = "home";
+        } else if (userNavPath.contains("recommendation")) {
+            userNavActivePage = "recommendations";
+        } else if (userNavPath.contains("nutrition")) {
+            userNavActivePage = "nutrition";
+        } else if (userNavPath.contains("profile")) {
+            userNavActivePage = "profile";
+        } else if (userNavPath.contains("recipe")) {
+            userNavActivePage = "recipes";
+        } else {
+            userNavActivePage = "";
+        }
+    }
+
+    model.User userNavUser = (model.User) session.getAttribute("user");
+    String userNavInitials = "U";
+    String userNavDisplayName = "User";
+    String userNavRole = "user";
+    if (userNavUser != null && userNavUser.getUserName() != null && !userNavUser.getUserName().trim().isEmpty()) {
+        String[] userNavNameParts = userNavUser.getUserName().trim().split("\\s+");
+        String userNavFirst = userNavNameParts[0].substring(0, 1).toUpperCase();
+        String userNavSecond = (userNavNameParts.length > 1) ? userNavNameParts[1].substring(0, 1).toUpperCase() : "";
+        userNavInitials = userNavFirst + userNavSecond;
+        userNavDisplayName = userNavUser.getUserName();
+    }
+    if (userNavUser != null && userNavUser.getRole() != null) {
+        userNavRole = userNavUser.getRole();
+    }
+%>
+
+<!-- ===== SIDEBAR OVERLAY ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="pita-sidebar" id="pitaSidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-icon">
+      <img src="${pageContext.request.contextPath}/assets/images/hernes-logo.png" alt="HERNES Logo" style="width:48px;height:48px;object-fit:contain;">
+    </div>
+    <div class="sidebar-brand-text">
+      <h1>HERNES</h1>
+      <span>Nutrition System</span>
+    </div>
+  </div>
+
+  <!-- User Info -->
+  <div class="sidebar-user">
+    <div class="sidebar-avatar"><%= userNavInitials %></div>
+    <div class="sidebar-user-info">
+      <div class="name"><%= userNavDisplayName %></div>
+      <div class="role"><%= userNavRole %></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="sidebar-nav">
+    <li><span class="sidebar-nav-label">Overview</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/user/dashboard.jsp"
+         class="<%= "home".equals(userNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Recipes</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/RecipeServlet?action=listRecipes"
+         class="<%= "recipes".equals(userNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-journal-richtext"></i> My Recipes
+      </a>
+    </li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/RecipeServlet?action=addRecipePage"
+         class="<%= "add-recipe".equals(userNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-plus-circle"></i> Add Recipe
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Health</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/RecommendationServlet"
+         class="<%= "recommendations".equals(userNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-stars"></i> Recommendations
+      </a>
+    </li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/NutritionServlet?action=home"
+         class="<%= "nutrition".equals(userNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-bar-chart-line-fill"></i> Nutrition Eval
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Account</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/user/profileUser.jsp"
+         class="<%= "profile".equals(userNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-person-circle"></i> My Profile
+      </a>
+    </li>
+  </ul>
+
+  <!-- Logout -->
+  <div class="sidebar-footer">
+    <a href="${pageContext.request.contextPath}/LoginServlet?action=logout">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+
+</aside>
+
+<!-- ===== TOP BAR ===== -->
+<div class="pita-main" id="pitaMain">
+<header class="pita-topbar">
+  <button class="topbar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <div class="topbar-title">
+    <h2>My Dashboard</h2>
+    <span>HERNES &mdash; Healthy Eating Recommendation & Nutrition Evaluation</span>
+  </div>
+
+  <div class="topbar-actions">
+    <form action="${pageContext.request.contextPath}/RecipeServlet" method="get" class="d-flex align-items-center" style="gap:0;">
+      <input type="hidden" name="action" value="searchRecipes">
+      <div class="table-search" style="min-width:200px;">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="q" placeholder="Search recipes...">
+      </div>
+    </form>
+
+    <div class="dropdown">
+      <div class="topbar-avatar" data-bs-toggle="dropdown" aria-expanded="false">
+        <%= userNavInitials %>
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-3 py-2">
+          <div class="fw-600" style="font-size:13px;"><%= userNavDisplayName %></div>
+          <div class="text-muted" style="font-size:11px;"><%= userNavRole %></div>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item" href="${pageContext.request.contextPath}/user/profileUser.jsp">
+            <i class="bi bi-person"></i> Profile
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item text-danger" href="${pageContext.request.contextPath}/LoginServlet?action=logout">
+            <i class="bi bi-box-arrow-left"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div class="pita-content">
+
+<script>
+function toggleSidebar() {
+  document.getElementById('pitaSidebar').classList.toggle('is-open');
+  document.getElementById('sidebarOverlay').classList.toggle('is-visible');
+}
+function closeSidebar() {
+  document.getElementById('pitaSidebar').classList.remove('is-open');
+  document.getElementById('sidebarOverlay').classList.remove('is-visible');
+}
+</script>

@@ -1,0 +1,6 @@
+Testing Database Inserts
+Testing insertIngredient
+Failed with normalized_name: Unknown column 'normalized_name' in 'field list'
+Inserted WITHOUT normalized_name. Rows: 1
+Testing insertRecipeIngredient
+Failed recipeingredient with NULL quantity: Data truncated for column 'Unit' at row 1

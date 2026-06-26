@@ -1,0 +1,156 @@
+<%
+    String adminNavActivePage = (String) request.getAttribute("activePage");
+    String adminNavCurrentPage = request.getRequestURI();
+
+    if (adminNavActivePage == null || adminNavActivePage.trim().isEmpty()) {
+        String adminNavPath = (adminNavCurrentPage == null) ? "" : adminNavCurrentPage.toLowerCase();
+        if (adminNavPath.contains("manageusers")) {
+            adminNavActivePage = "admin-users";
+        } else if (adminNavPath.contains("managerecipes")) {
+            adminNavActivePage = "admin-recipes";
+        } else if (adminNavPath.contains("reports")) {
+            adminNavActivePage = "admin-reports";
+        } else if (adminNavPath.contains("dashboard")) {
+            adminNavActivePage = "admin-dashboard";
+        } else {
+            adminNavActivePage = "";
+        }
+    }
+
+    model.User adminNavUser = (model.User) session.getAttribute("user");
+    String adminNavInitials = "A";
+    String adminNavDisplayName = "Admin";
+    String adminNavRole = "Administrator";
+    if (adminNavUser != null && adminNavUser.getUserName() != null && !adminNavUser.getUserName().trim().isEmpty()) {
+        String[] adminNavNameParts = adminNavUser.getUserName().trim().split("\\s+");
+        String adminNavFirst = adminNavNameParts[0].substring(0, 1).toUpperCase();
+        String adminNavSecond = (adminNavNameParts.length > 1) ? adminNavNameParts[1].substring(0, 1).toUpperCase() : "";
+        adminNavInitials = adminNavFirst + adminNavSecond;
+        adminNavDisplayName = adminNavUser.getUserName();
+    }
+    if (adminNavUser != null && adminNavUser.getRole() != null) {
+        adminNavRole = adminNavUser.getRole();
+    }
+%>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="pita-sidebar" id="pitaSidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-icon">
+      <img src="${pageContext.request.contextPath}/assets/images/hernes-logo.png" alt="HERNES Logo" style="width:48px;height:48px;object-fit:contain;">
+    </div>
+    <div class="sidebar-brand-text">
+      <h1>HERNES</h1>
+      <span>Nutrition System</span>
+    </div>
+  </div>
+
+  <!-- User Info -->
+  <div class="sidebar-user">
+    <div class="sidebar-avatar"><%= adminNavInitials %></div>
+    <div class="sidebar-user-info">
+      <div class="name"><%= adminNavDisplayName %></div>
+      <div class="role"><%= adminNavRole %></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="sidebar-nav">
+    <li><span class="sidebar-nav-label">Main</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/admin/dashboard.jsp"
+         class="<%= "admin-dashboard".equals(adminNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Management</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/admin/manageUsers.jsp"
+         class="<%= "admin-users".equals(adminNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-people-fill"></i> User Management
+      </a>
+    </li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/admin/manageRecipes.jsp"
+         class="<%= "admin-recipes".equals(adminNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-journal-richtext"></i> Recipe Management
+      </a>
+    </li>
+
+    <li><span class="sidebar-nav-label">Analytics</span></li>
+
+    <li>
+      <a href="${pageContext.request.contextPath}/admin/reports.jsp"
+         class="<%= "admin-reports".equals(adminNavActivePage) ? "active" : "" %>">
+        <i class="bi bi-bar-chart-fill"></i> Reports
+      </a>
+    </li>
+  </ul>
+
+  <!-- Footer / Logout -->
+  <div class="sidebar-footer">
+    <a href="${pageContext.request.contextPath}/LoginServlet?action=logout">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+
+</aside>
+
+<!-- ===== TOP BAR ===== -->
+<div class="pita-main" id="pitaMain">
+<header class="pita-topbar">
+  <button class="topbar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <div class="topbar-title">
+    <h2>Admin Portal</h2>
+    <span>HERNES &mdash; Healthy Eating Recommendation & Nutrition Evaluation</span>
+  </div>
+
+  <div class="topbar-actions">
+    <a href="${pageContext.request.contextPath}/admin/dashboard.jsp" class="topbar-icon-btn" title="Dashboard">
+      <i class="bi bi-house"></i>
+    </a>
+
+    <div class="dropdown">
+      <div class="topbar-avatar" data-bs-toggle="dropdown" aria-expanded="false" title="Account">
+        <%= adminNavInitials %>
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-3 py-2">
+          <div class="fw-600" style="font-size:13px;"><%= adminNavDisplayName %></div>
+          <div class="text-muted" style="font-size:11px;"><%= adminNavRole %></div>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <a class="dropdown-item text-danger" href="${pageContext.request.contextPath}/LoginServlet?action=logout">
+            <i class="bi bi-box-arrow-left"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<!-- Page content wrapper start (closed by the JSP itself or a matching </div></body>) -->
+<div class="pita-content">
+
+<script>
+function toggleSidebar() {
+  document.getElementById('pitaSidebar').classList.toggle('is-open');
+  document.getElementById('sidebarOverlay').classList.toggle('is-visible');
+}
+function closeSidebar() {
+  document.getElementById('pitaSidebar').classList.remove('is-open');
+  document.getElementById('sidebarOverlay').classList.remove('is-visible');
+}
+</script>
